@@ -19,7 +19,9 @@
 #include <avr/signal.h>
 #include <avr/interrupt.h>
 
-#include "../global.h"
+#include "../../global.h"
+#include "../../avrlibdefs.h"
+#include "../../avrlibtypes.h"
 #include "a2d.h"
 
 // global variables
@@ -41,7 +43,7 @@ void a2dInit(void)
 
 	sbi(ADCSR, ADIE);				// enable ADC interrupts
 
-	a2dCompleteFlag = FALSE;		// clear conversion complete flag
+	a2dCompleteFlag = 0;		// clear conversion complete flag
 	sei();							// turn on interrupts (if not already on)
 }
 
@@ -87,7 +89,7 @@ u08 a2dIsComplete(void)
 // starts conversion, waits until conversion is done, and returns result
 unsigned short a2dConvert10bit(unsigned char ch)
 {
-	a2dCompleteFlag = FALSE;				// clear conversion complete flag
+	a2dCompleteFlag = 0;				// clear conversion complete flag
 	outb(ADMUX, (inb(ADMUX) & ~ADC_MUX_MASK) | (ch & ADC_MUX_MASK));	// set channel
 	sbi(ADCSR, ADIF);						// clear hardware "conversion complete" flag 
 	sbi(ADCSR, ADSC);						// start conversion
@@ -97,6 +99,10 @@ unsigned short a2dConvert10bit(unsigned char ch)
 
 	// CAUTION: MUST READ ADCL BEFORE ADCH!!!
 	return (inb(ADCL) | (inb(ADCH)<<8));	// read ADC (full 10 bits);
+}
+
+unsigned int a2dGet10bitVal(void) {
+	return(inb(ADCL) | (inb(ADCH)<<8));
 }
 
 // Perform a 8-bit conversion.
@@ -111,6 +117,6 @@ unsigned char a2dConvert8bit(unsigned char ch)
 SIGNAL(SIG_ADC)
 {
 	// set the a2d conversion flag to indicate "complete"
-	a2dCompleteFlag = TRUE;
+	a2dCompleteFlag = 1;
 }
 
