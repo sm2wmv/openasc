@@ -21,11 +21,6 @@
 //#define PICKUP_UNIT_ID_1
 #define PICKUP_UNIT_ID_2
 
-//! The size of the RX queue in buffers
-#define BUS_RX_QUEUE_SIZE 10
-//! The size of the TX queue in buffers
-#define BUS_TX_QUEUE_SIZE	10
-
 #ifndef CAL_MODE
 	//! The transmit interval of the power in ms, used when the meter is considered as active */
 	#define POWER_TRANSMIT_INTERVAL1 200
