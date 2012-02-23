@@ -13,10 +13,9 @@
 
 /* Include the bus headers */
 #include "../../wmv_bus/bus.h"
-#include "../../wmv_bus/bus_rx_queue.h"
-#include "../../wmv_bus/bus_tx_queue.h"
 #include "../../wmv_bus/bus_commands.h"
 #include "../../wmv_bus/bus_usart.h"
+#include "../../wmv_bus/bus_ping.h"
 
 /* All these flags should be put together in one variable to save space, however 
    this is not needed on this device since it will never run out of RAM anyway */ 
@@ -50,24 +49,19 @@ unsigned char icp_array_pos = 0;
 /*! \brief Parse a message and exectute the proper commands
  * This function is used to parse a message that was receieved on the bus that is located
  * in the RX queue. */
-void bus_parse_message(void) {
-	BUS_MESSAGE bus_message = rx_queue_get();
-
-	if (bus_message.cmd == BUS_CMD_ACK)
-		bus_message_acked(bus_message.from_addr);
-	else if (bus_message.cmd == BUS_CMD_NACK)
-		bus_message_nacked(bus_message.from_addr, bus_message.data[0]);
-	else if (bus_message.cmd == BUS_CMD_PING) {
-		if (bus_message.length > 1)
-			bus_ping_new_stamp(bus_message.from_addr, bus_message.data[0], bus_message.length-1, (unsigned char *)(bus_message.data+1));
+void bus_parse_message(BUS_MESSAGE *bus_message) {
+	if (bus_message->cmd == BUS_CMD_ACK)
+		bus_message_acked(bus_message->from_addr);
+	else if (bus_message->cmd == BUS_CMD_NACK)
+		bus_message_nacked(bus_message->from_addr, bus_message->data[0]);
+	else if (bus_message->cmd == BUS_CMD_PING) {
+		if (bus_message->length > 1)
+			bus_ping_new_stamp(bus_message->from_addr, bus_message->data[0], bus_message->length-1, (unsigned char *)(bus_message->data+1));
 		else
-			bus_ping_new_stamp(bus_message.from_addr, bus_message.data[0], 0, 0);		
+			bus_ping_new_stamp(bus_message->from_addr, bus_message->data[0], 0, 0);		
 	}
 	else {
 	}
-	
-	//Drop the message from the RX queue
-	rx_queue_drop();
 }
 
 /*! \brief Read the external DIP-switch.
@@ -77,7 +71,7 @@ unsigned char read_ext_addr(void) {
 	return(~(PINC >> 2) & 0x0F);
 }
 
-void read_state() {
+void read_state(void) {
 	//Read the forward A/D value
 	status.curr_fwd_ad_value = a2dConvert10bit(ADC_CH_ADC0);
 		//Read the reflected A/D value
@@ -225,15 +219,15 @@ int main(void) {
 	
 	sei();
 	
+  BUS_MESSAGE mess;
+  
 	while(1) {
-		if (!rx_queue_is_empty()) {
-			bus_parse_message();
-		}
-		
-		if (!tx_queue_is_empty()) {
-			bus_check_tx_status();
-		}
-		
+    if (bus_check_rx_status(&mess)) {
+      bus_parse_message(&mess);
+    }
+    
+    bus_check_tx_status();
+    
 		#ifndef CAL_MODE
 			//If this device should act as master it should send out a SYNC command
 			//and also the number of devices (for the time slots) that are active on the bus
