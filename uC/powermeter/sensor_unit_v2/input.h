@@ -24,6 +24,7 @@
 
 /*! Calibration parameters */
 #ifdef PICKUP_UNIT_ID_1
+	//Small pickup, FT140-61
 	#define PICKUP_SCALE_FWD_VALUE_160M 12.95
 	#define	PICKUP_SCALE_FWD_VALUE_80M  12.97
 	#define	PICKUP_SCALE_FWD_VALUE_40M  12.94
@@ -61,6 +62,7 @@
 #endif
 
 #ifdef PICKUP_UNIT_ID_2
+	//Large pickup, FT240-61
 	#define PICKUP_SCALE_FWD_VALUE_160M 13.17
 	#define	PICKUP_SCALE_FWD_VALUE_80M  12.97
 	#define	PICKUP_SCALE_FWD_VALUE_40M  13.18
